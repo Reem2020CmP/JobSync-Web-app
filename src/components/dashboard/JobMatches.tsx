@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { rankJobs, skillName } from "@/lib/talent-data";
+import { JOBS_NOTE, rankJobs, skillName } from "@/lib/talent-data";
 import { cn } from "@/lib/utils";
 
 type Filter = "all" | "strong" | "flexible";
@@ -62,8 +62,9 @@ export function JobMatches({ userSkills }: { userSkills: string[] }) {
         <div>
           <h2 className="text-xl font-semibold text-foreground">Job matching</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Companies hiring now, ranked by how well your skills fit
+            Graduate roles at UAE employers, ranked by how well your skills fit
           </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{JOBS_NOTE}</p>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
