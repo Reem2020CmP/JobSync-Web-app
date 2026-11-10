@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Market data and all matching/recommendation logic live in `src/lib/talent-data.ts` as pure functions; UI components only render their output, so a live data source can replace the sample arrays without touching components.
