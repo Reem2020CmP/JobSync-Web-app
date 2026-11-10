@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import { JobMatches } from "@/components/dashboard/JobMatches";
 import { KpiCards } from "@/components/dashboard/KpiCards";
 import { SkillProfile } from "@/components/dashboard/SkillProfile";
 import { SupplyDemandChart } from "@/components/dashboard/SupplyDemandChart";
 import { WorkshopPartners } from "@/components/dashboard/WorkshopPartners";
+import { liveJobsQuery } from "@/lib/live-jobs.functions";
 import { useUserSkills } from "@/lib/skills-context";
 import { WORKSHOPS, marketTotals } from "@/lib/talent-data";
 
@@ -32,6 +34,8 @@ export const Route = createFileRoute("/")({
 function Dashboard() {
   const { userSkills, toggleSkill } = useUserSkills();
   const totals = marketTotals();
+  const live = useQuery(liveJobsQuery("all"));
+  const liveOpenings = live.data?.totalOpenings ?? null;
 
   return (
     <>
@@ -43,11 +47,12 @@ function Dashboard() {
               Where your skills meet today's demand
             </h1>
           </div>
-          <p className="text-xs text-muted-foreground">UAE market · sample data</p>
+          <p className="text-xs text-muted-foreground">UAE market · live jobs from Bayt.com, sample skills data</p>
         </div>
 
         <KpiCards
-          openRoles={totals.demand}
+          openRoles={liveOpenings ?? totals.demand}
+          openRolesNote={liveOpenings ? "Live UAE openings · Bayt.com" : undefined}
           seekers={totals.supply}
           coverage={totals.coverage}
           workshops={WORKSHOPS.length}
