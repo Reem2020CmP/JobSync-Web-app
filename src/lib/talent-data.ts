@@ -25,9 +25,9 @@ export type Job = {
   graduateFriendly: boolean;
   skills: string[];
   /** Link to the original listing (live jobs only) */
-  url?: string;
+  url?: string | undefined;
   /** Where the listing came from, e.g. "Bayt.com" (live jobs only) */
-  source?: string;
+  source?: string | undefined;
 };
 
 export type Workshop = {
@@ -406,13 +406,13 @@ export function liveJobsUrl(category: LiveJobCategory): string {
 }
 
 export type RawListing = {
-  title?: string;
-  company?: string;
-  location?: string;
-  salary?: string;
-  posted?: string;
-  url?: string;
-  summary?: string;
+  title?: string | undefined;
+  company?: string | undefined;
+  location?: string | undefined;
+  salary?: string | undefined;
+  posted?: string | undefined;
+  url?: string | undefined;
+  summary?: string | undefined;
 };
 
 const SKILL_KEYWORDS: Record<string, RegExp> = {
