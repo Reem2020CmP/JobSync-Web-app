@@ -17,7 +17,7 @@ export function KpiCards({
   workshops,
 }: {
   openRoles: number;
-  openRolesNote?: string;
+  openRolesNote?: string | undefined;
   seekers: number;
   coverage: number;
   workshops: number;
