@@ -286,7 +286,7 @@ export const PROGRAMS: Program[] = [
     medianSalary: 12500,
     monthsToJob: 3.1,
     inFieldPct: 78,
-    topEmployers: ["Falcon Cloud Systems", "Marina Fintech", "Dune Labs"],
+    topEmployers: ["e& (Etisalat)", "talabat", "Careem"],
     cohorts: cohorts([79, 80, 82, 83, 84]),
   },
   {
@@ -300,7 +300,7 @@ export const PROGRAMS: Program[] = [
     medianSalary: 9200,
     monthsToJob: 4.6,
     inFieldPct: 62,
-    topEmployers: ["Gulfstream Logistics", "Saffron Retail Group", "Oasis Health Tech"],
+    topEmployers: ["DP World", "Majid Al Futtaim", "Emirates NBD"],
     cohorts: cohorts([74, 72, 71, 70, 71]),
   },
   {
@@ -314,7 +314,7 @@ export const PROGRAMS: Program[] = [
     medianSalary: 14100,
     monthsToJob: 2.4,
     inFieldPct: 85,
-    topEmployers: ["Noor Analytics", "Dune Labs", "Marina Fintech"],
+    topEmployers: ["G42", "Careem", "Mubadala"],
     cohorts: cohorts([81, 84, 86, 88, 89]),
   },
   {
@@ -328,7 +328,7 @@ export const PROGRAMS: Program[] = [
     medianSalary: 8300,
     monthsToJob: 5.2,
     inFieldPct: 55,
-    topEmployers: ["Saffron Retail Group", "Marina Fintech"],
+    topEmployers: ["Majid Al Futtaim", "talabat"],
     cohorts: cohorts([70, 68, 66, 65, 64]),
   },
   {
@@ -342,7 +342,7 @@ export const PROGRAMS: Program[] = [
     medianSalary: 13800,
     monthsToJob: 2.0,
     inFieldPct: 88,
-    topEmployers: ["Atlas Secure", "Falcon Cloud Systems"],
+    topEmployers: ["Emirates NBD", "e& (Etisalat)"],
     cohorts: cohorts([85, 87, 89, 90, 91]),
   },
 ];
@@ -399,56 +399,4 @@ export function topForecastShortages(count = 5): Skill[] {
   return [...SKILLS]
     .sort((a, b) => forecastSkill(b, 2030).shortfall - forecastSkill(a, 2030).shortfall)
     .slice(0, count);
-}
-
-export const EMPLOYMENT_TREND = [
-  { year: "2020", graduates: 38200, employedPct: 68, monthsToJob: 5.8 },
-  { year: "2021", graduates: 40100, employedPct: 66, monthsToJob: 6.1 },
-  { year: "2022", graduates: 41800, employedPct: 71, monthsToJob: 5.2 },
-  { year: "2023", graduates: 43900, employedPct: 74, monthsToJob: 4.7 },
-  { year: "2024", graduates: 45600, employedPct: 76, monthsToJob: 4.3 },
-  { year: "2025", graduates: 47300, employedPct: 77, monthsToJob: 4.0 },
-  { year: "2026", graduates: 49100, employedPct: 79, monthsToJob: 3.7 },
-];
-
-const SECTOR_ACTION: Record<Sector, string> = {
-  Technology: "Expand funded seats in cloud and AI programs",
-  Finance: "Add data and Python modules to finance degrees",
-  Healthcare: "Launch health-data apprenticeships with hospitals",
-  Energy: "Co-fund project management certifications",
-  Logistics: "Partner on supply-chain analytics bootcamps",
-  "Tourism & Hospitality": "Upskill graduates in digital marketing tools",
-  Government: "Scale national cybersecurity academies",
-  Retail: "Support e-commerce and UX short courses",
-};
-
-export type SectorOutlook = {
-  sector: Sector;
-  growth: number;
-  shortfall2030: number;
-  priority: "High" | "Medium" | "Low";
-  action: string;
-};
-
-export function sectorOutlook(): SectorOutlook[] {
-  const rows = SECTORS.map((sector) => {
-    const weights = SKILLS.map((s) => SECTOR_SKILL_WEIGHT[sector][s.id] ?? 0);
-    const totalW = weights.reduce((a, b) => a + b, 0) || 1;
-    const growth = SKILLS.reduce((sum, s, i) => sum + s.trend * 0.6 * (weights[i] ?? 0), 0) / totalW;
-    const shortfall2030 = SKILLS.reduce(
-      (sum, s) => sum + Math.max(forecastSkill(s, 2030).shortfall, 0) * sectorShare(s.id, sector),
-      0,
-    );
-    return {
-      sector,
-      growth: Math.round(growth * 10) / 10,
-      shortfall2030: Math.round(shortfall2030),
-      action: SECTOR_ACTION[sector],
-    };
-  }).sort((a, b) => b.shortfall2030 - a.shortfall2030);
-
-  return rows.map((r, i) => ({
-    ...r,
-    priority: i < 3 ? "High" : i < 6 ? "Medium" : "Low",
-  }));
 }
