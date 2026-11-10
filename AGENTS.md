@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - Market data and all matching/recommendation logic live in `src/lib/talent-data.ts` as pure functions; UI components only render their output, so a live data source can replace the sample arrays without touching components.
 - Strategy indicators and live-data parsing live in `src/lib/policy-indicators.ts` (pure); external public APIs are fetched only in `src/lib/*.functions.ts` server functions with a per-indicator saved-snapshot fallback, so the page never breaks when an API is down.
+- Live UAE job listings come from Bayt.com search pages read as markdown through the Firecrawl gateway (`src/lib/live-jobs.functions.ts`) and parsed by pure helpers in `talent-data.ts` (markdown, not Firecrawl JSON extraction: ~1s vs 30s+). Results are cached 30 min per worker; the UI falls back to sample roles on any failure.

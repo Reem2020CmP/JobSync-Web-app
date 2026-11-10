@@ -48,6 +48,7 @@ describe("live job listings", () => {
     const noPay = toLiveJob({ title: "Sales Associate", company: "Aevum", salary: "" }, 1);
     expect(withPay?.salary).toBe("AED 5,509–7,345");
     expect(noPay?.salary).toBe("Salary not listed");
+    expect(toLiveJob({ title: "Baker", company: "B", salary: "AED 0 - AED 1,836" }, 3)?.salary).toBe("Up to AED 1,836");
     expect(toLiveJob({ title: "", company: "X" }, 2)).toBeNull();
   });
 });

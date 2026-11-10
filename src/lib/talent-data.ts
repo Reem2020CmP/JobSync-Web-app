@@ -468,7 +468,11 @@ export function toLiveJob(raw: RawListing, index: number, source = "Bayt.com"): 
   if (!title || !company) return null;
   const text = `${title} ${raw.summary ?? ""}`;
   const salary = raw.salary?.trim()
-    ? raw.salary.replace(/\s*-\s*AED\s*/i, "–").replace(/\s+/g, " ").trim()
+    ? raw.salary
+        .replace(/\s*-\s*AED\s*/i, "–")
+        .replace(/\s+/g, " ")
+        .replace(/^AED 0–/, "Up to AED ")
+        .trim()
     : "Salary not listed";
   return {
     id: `live-${index}-${title.slice(0, 20)}`,

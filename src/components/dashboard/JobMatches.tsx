@@ -16,6 +16,8 @@ import {
 } from "@/lib/talent-data";
 import { cn } from "@/lib/utils";
 
+const PAGE_SIZE = 12;
+
 type Filter = "all" | "strong" | "flexible";
 type Source = "live" | "sample";
 
@@ -71,6 +73,7 @@ export function JobMatches({ userSkills }: { userSkills: string[] }) {
   const [category, setCategory] = useState<LiveJobCategory>("all");
   const [filter, setFilter] = useState<Filter>("all");
   const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [showAll, setShowAll] = useState(false);
 
   const live = useQuery({ ...liveJobsQuery(category), enabled: source === "live" });
   const liveFailed = source === "live" && !live.isPending && (live.isError || (live.data?.jobs.length ?? 0) === 0);
@@ -163,7 +166,7 @@ export function JobMatches({ userSkills }: { userSkills: string[] }) {
           </div>
         )}
         {!loading &&
-          jobs.map((job) => (
+          (showAll ? jobs : jobs.slice(0, PAGE_SIZE)).map((job) => (
             <article
               key={job.id}
               className="fade-up flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-shadow hover:shadow-elevated"
@@ -212,7 +215,7 @@ export function JobMatches({ userSkills }: { userSkills: string[] }) {
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">
                 <span className="font-display text-sm font-semibold text-foreground">
                   {job.salary}
-                  {job.salary.startsWith("AED") && (
+                  {job.salary.includes("AED") && (
                     <span className="font-sans text-xs font-normal text-muted-foreground"> / month</span>
                   )}
                 </span>
@@ -248,6 +251,13 @@ export function JobMatches({ userSkills }: { userSkills: string[] }) {
             </article>
           ))}
       </div>
+      {!loading && jobs.length > PAGE_SIZE && (
+        <div className="mt-4 flex justify-center">
+          <Button variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>
+            {showAll ? "Show fewer" : `Show all ${jobs.length} roles`}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
