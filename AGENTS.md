@@ -31,3 +31,4 @@ use the editor.
 
 ## Project rules
 - Market data and all matching/recommendation logic live in `src/lib/talent-data.ts` as pure functions; UI components only render their output, so a live data source can replace the sample arrays without touching components.
+- Strategy indicators and live-data parsing live in `src/lib/policy-indicators.ts` (pure); external public APIs are fetched only in `src/lib/*.functions.ts` server functions with a per-indicator saved-snapshot fallback, so the page never breaks when an API is down.
