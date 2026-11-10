@@ -8,4 +8,4 @@
 - [x] Policy dashboard: Higher Education 2030 & We the UAE 2031 jobs/education indicators, live World Bank data
 - [x] Remove live activity feed from home
 - [x] Job listings: real UAE employers with realistic salaries (sample)
-- [ ] Live UAE job listings feed — waiting on a job-data connection (user declined Firecrawl)
+- [x] Live UAE job listings feed from Bayt.com (Firecrawl), live open-roles count on home

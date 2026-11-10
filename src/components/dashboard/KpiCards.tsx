@@ -11,11 +11,13 @@ type Kpi = {
 
 export function KpiCards({
   openRoles,
+  openRolesNote,
   seekers,
   coverage,
   workshops,
 }: {
   openRoles: number;
+  openRolesNote?: string | undefined;
   seekers: number;
   coverage: number;
   workshops: number;
@@ -24,9 +26,9 @@ export function KpiCards({
     {
       label: "Open roles now",
       value: openRoles.toLocaleString(),
-      note: "+8.4% this week",
+      note: openRolesNote ?? "Sample market",
       icon: Briefcase,
-      positive: true,
+      positive: Boolean(openRolesNote),
     },
     {
       label: "Graduates & job seekers",
