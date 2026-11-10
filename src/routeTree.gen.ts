@@ -10,33 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DemandRouteImport } from './routes/demand'
+import { Route as PathwaysRouteImport } from './routes/pathways'
+import { Route as PolicyRouteImport } from './routes/policy'
+import { Route as ProgramsRouteImport } from './routes/programs'
+import { Route as SkillsGapRouteImport } from './routes/skills-gap'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemandRoute = DemandRouteImport.update({
+  id: '/demand',
+  path: '/demand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PathwaysRoute = PathwaysRouteImport.update({
+  id: '/pathways',
+  path: '/pathways',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PolicyRoute = PolicyRouteImport.update({
+  id: '/policy',
+  path: '/policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramsRoute = ProgramsRouteImport.update({
+  id: '/programs',
+  path: '/programs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkillsGapRoute = SkillsGapRouteImport.update({
+  id: '/skills-gap',
+  path: '/skills-gap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/demand': typeof DemandRoute
+  '/pathways': typeof PathwaysRoute
+  '/policy': typeof PolicyRoute
+  '/programs': typeof ProgramsRoute
+  '/skills-gap': typeof SkillsGapRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/demand': typeof DemandRoute
+  '/pathways': typeof PathwaysRoute
+  '/policy': typeof PolicyRoute
+  '/programs': typeof ProgramsRoute
+  '/skills-gap': typeof SkillsGapRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/demand': typeof DemandRoute
+  '/pathways': typeof PathwaysRoute
+  '/policy': typeof PolicyRoute
+  '/programs': typeof ProgramsRoute
+  '/skills-gap': typeof SkillsGapRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/demand' | '/pathways' | '/policy' | '/programs' | '/skills-gap'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/demand' | '/pathways' | '/policy' | '/programs' | '/skills-gap'
+  id:
+    | '__root__'
+    | '/'
+    | '/demand'
+    | '/pathways'
+    | '/policy'
+    | '/programs'
+    | '/skills-gap'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DemandRoute: typeof DemandRoute
+  PathwaysRoute: typeof PathwaysRoute
+  PolicyRoute: typeof PolicyRoute
+  ProgramsRoute: typeof ProgramsRoute
+  SkillsGapRoute: typeof SkillsGapRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +106,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demand': {
+      id: '/demand'
+      path: '/demand'
+      fullPath: '/demand'
+      preLoaderRoute: typeof DemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pathways': {
+      id: '/pathways'
+      path: '/pathways'
+      fullPath: '/pathways'
+      preLoaderRoute: typeof PathwaysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policy': {
+      id: '/policy'
+      path: '/policy'
+      fullPath: '/policy'
+      preLoaderRoute: typeof PolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programs': {
+      id: '/programs'
+      path: '/programs'
+      fullPath: '/programs'
+      preLoaderRoute: typeof ProgramsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/skills-gap': {
+      id: '/skills-gap'
+      path: '/skills-gap'
+      fullPath: '/skills-gap'
+      preLoaderRoute: typeof SkillsGapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DemandRoute: DemandRoute,
+  PathwaysRoute: PathwaysRoute,
+  PolicyRoute: PolicyRoute,
+  ProgramsRoute: ProgramsRoute,
+  SkillsGapRoute: SkillsGapRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
