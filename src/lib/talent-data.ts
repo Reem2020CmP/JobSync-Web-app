@@ -24,6 +24,10 @@ export type Job = {
   openings: number;
   graduateFriendly: boolean;
   skills: string[];
+  /** Link to the original listing (live jobs only) */
+  url?: string;
+  /** Where the listing came from, e.g. "Bayt.com" (live jobs only) */
+  source?: string;
 };
 
 export type Workshop = {
@@ -382,4 +386,104 @@ export function careerInsight(userSkills: string[]): string {
     parts.push("You already cover every high-shortage skill on the market. Strong position.");
   }
   return parts.join(" ");
+}
+
+/* ------------------------------------------------------------ live jobs */
+
+/** Bayt.com UAE search pages the live feed can read. Empty slug = all UAE jobs. */
+export const LIVE_JOB_CATEGORIES = [
+  { id: "all", label: "All UAE jobs", slug: "" },
+  { id: "graduate", label: "Graduate", slug: "graduate" },
+  { id: "data", label: "Data & AI", slug: "data-analyst" },
+  { id: "software", label: "Software", slug: "software-engineer" },
+  { id: "cyber", label: "Cybersecurity", slug: "cyber-security" },
+] as const;
+export type LiveJobCategory = (typeof LIVE_JOB_CATEGORIES)[number]["id"];
+
+export function liveJobsUrl(category: LiveJobCategory): string {
+  const slug = LIVE_JOB_CATEGORIES.find((c) => c.id === category)?.slug ?? "";
+  return slug ? `https://www.bayt.com/en/uae/jobs/${slug}-jobs/` : "https://www.bayt.com/en/uae/jobs/";
+}
+
+export type RawListing = {
+  title?: string;
+  company?: string;
+  location?: string;
+  salary?: string;
+  posted?: string;
+  url?: string;
+  summary?: string;
+};
+
+const SKILL_KEYWORDS: Record<string, RegExp> = {
+  python: /\bpython\b/i,
+  data: /\bdata\b|analyst|analytics|\bsql\b|power ?bi|tableau|reporting/i,
+  ml: /machine learning|\bml\b|\bai\b|artificial intelligence|data scien|deep learning|\bllm/i,
+  cloud: /\bcloud\b|\baws\b|azure|\bgcp\b|devops|kubernetes/i,
+  cyber: /cyber|\bsoc\b|information security|infosec|penetration|security (analyst|engineer|architect|operations)/i,
+  react: /\breact\b|front-?end|javascript|typescript|web developer/i,
+  pm: /project (manager|coordinator|engineer)|program(me)? manager|scrum|agile|\bpmo\b/i,
+  uxui: /\bux\b|\bui\b|user experience|product design/i,
+  finance: /financ|accountant|accounting|\baudit|treasury|\bfp&a\b/i,
+  marketing: /marketing|\bseo\b|social media|content creator|brand/i,
+};
+
+/** Maps a listing's title and summary to the dashboard's skill ids. */
+export function inferSkills(text: string): string[] {
+  return Object.entries(SKILL_KEYWORDS)
+    .filter(([, re]) => re.test(text))
+    .map(([id]) => id);
+}
+
+/** "Just Now", "16 minutes ago", "2 hours ago", "Yesterday", "3 days ago" -> hours. */
+export function parsePostedHours(posted = ""): number {
+  const p = posted.toLowerCase();
+  const n = Number(p.match(/(\d+)/)?.[1] ?? 1);
+  if (/just now|minute|second/.test(p)) return 0;
+  if (/hour/.test(p)) return n;
+  if (/yesterday/.test(p)) return 24;
+  if (/day/.test(p)) return n * 24;
+  if (/week/.test(p)) return n * 168;
+  if (/month/.test(p)) return n * 720;
+  return 48;
+}
+
+/** "Apply now to over 12510 jobs in UAE" -> 12510 */
+export function parseOpenRoleCount(text = ""): number | null {
+  const m = text.match(/over\s+([\d,]+)\s+jobs/i);
+  return m?.[1] ? Number(m[1].replace(/,/g, "")) : null;
+}
+
+function initialsOf(name: string): string {
+  const words = name.replace(/[^\p{L}\p{N}&\s]/gu, " ").split(/\s+/).filter(Boolean);
+  return (words.slice(0, 2).map((w) => w[0]).join("") || "?").toUpperCase();
+}
+
+const GRADUATE_WORDS = /graduate|fresh|junior|entry|trainee|intern|associate|assistant|\bi\b$/i;
+
+/** Turns one scraped listing into the same Job shape the matching helpers use. */
+export function toLiveJob(raw: RawListing, index: number, source = "Bayt.com"): Job | null {
+  const title = raw.title?.trim();
+  const company = raw.company?.trim();
+  if (!title || !company) return null;
+  const text = `${title} ${raw.summary ?? ""}`;
+  const salary = raw.salary?.trim()
+    ? raw.salary.replace(/\s*-\s*AED\s*/i, "–").replace(/\s+/g, " ").trim()
+    : "Salary not listed";
+  return {
+    id: `live-${index}-${title.slice(0, 20)}`,
+    company,
+    initials: initialsOf(company),
+    sector: source,
+    role: title,
+    location: (raw.location ?? "UAE").replace(/,\s*UAE$/i, "").trim() || "UAE",
+    mode: /remote/i.test(text) ? "Remote" : /hybrid/i.test(text) ? "Hybrid" : "On-site",
+    salary,
+    postedHoursAgo: parsePostedHours(raw.posted),
+    openings: 0,
+    graduateFriendly: GRADUATE_WORDS.test(title),
+    skills: inferSkills(text),
+    url: raw.url,
+    source,
+  };
 }
