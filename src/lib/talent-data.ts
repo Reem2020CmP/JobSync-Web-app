@@ -497,14 +497,26 @@ export function parseBaytMarkdown(markdown: string): RawListing[] {
   const blocks = markdown.split(/\n(?=## \[)/).filter((b) => b.startsWith("## ["));
   return blocks.map((block) => {
     const head = block.match(/^## \[(.+?)\]\((\S+?)(?:\s+"[^"]*")?\)/);
-    const company = block.match(/\[([^\]]+)\]\(https:\/\/www\.bayt\.com\/en\/company\/[^)]+\)/)?.[1];
+    // Company is a profile link, or plain text on the first non-empty line after the heading.
+    const plainCompany = block
+      .split("\n")
+      .slice(1)
+      .map((l) => l.trim())
+      .find((l) => l.length > 0);
+    const company =
+      block.match(/\[([^\]]+)\]\(https:\/\/www\.bayt\.com\/en\/company\/[^)]+\)/)?.[1] ??
+      (plainCompany && !/^(summary:|\[|!|-)/i.test(plainCompany) ? plainCompany : undefined);
     const summary = block.match(/Summary:\s*\n([^\n]+)/)?.[1];
     const locationLine = block.split("\n").find((l) => /\[UAE\]\(/.test(l) || /-jobs-in-/.test(l));
     const location = locationLine?.match(/\[([^\]]+)\]\(/)?.[1];
     const salary = block.match(/AED\s?[\d,]+(?:\s*-\s*AED\s?[\d,]+)?/)?.[0];
     const posted = block.match(/just now|yesterday|\d+\+?\s+(?:minute|hour|day|week|month)s?\s+ago/i)?.[0];
     return {
-      title: head?.[1]?.replace(/\\\|/g, "|").replace(/\s+/g, " ").trim(),
+      title: head?.[1]
+        ?.replace(/\\\|/g, "|")
+        .replace(/\s+/g, " ")
+        .replace(/[\s|]+$/, "")
+        .trim(),
       url: head?.[2],
       company: company?.trim(),
       summary: summary?.trim(),
