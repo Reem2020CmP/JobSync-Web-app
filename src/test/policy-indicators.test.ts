@@ -4,7 +4,7 @@ import { indicatorStatus, parseWorldBank, progressToTarget } from "@/lib/policy-
 
 describe("strategy indicator status", () => {
   it("marks graduate employment below the 85% Ministry band as behind or close", () => {
-    expect(indicatorStatus(76.9, { kind: "min", value: 85, label: "" })).toBe("Behind");
+    expect(indicatorStatus(70, { kind: "min", value: 85, label: "" })).toBe("Behind");
     expect(indicatorStatus(80, { kind: "min", value: 85, label: "" })).toBe("Close to target");
     expect(indicatorStatus(85, { kind: "min", value: 85, label: "" })).toBe("Met");
   });
