@@ -487,3 +487,30 @@ export function toLiveJob(raw: RawListing, index: number, source = "Bayt.com"): 
     source,
   };
 }
+
+/**
+ * Reads job cards from a Bayt.com search page converted to markdown. Each card starts with
+ * a "## [Title](listing-url)" heading followed by the company link, summary, location,
+ * optional salary and posted time.
+ */
+export function parseBaytMarkdown(markdown: string): RawListing[] {
+  const blocks = markdown.split(/\n(?=## \[)/).filter((b) => b.startsWith("## ["));
+  return blocks.map((block) => {
+    const head = block.match(/^## \[(.+?)\]\((\S+?)(?:\s+"[^"]*")?\)/);
+    const company = block.match(/\[([^\]]+)\]\(https:\/\/www\.bayt\.com\/en\/company\/[^)]+\)/)?.[1];
+    const summary = block.match(/Summary:\s*\n([^\n]+)/)?.[1];
+    const locationLine = block.split("\n").find((l) => /\[UAE\]\(/.test(l) || /-jobs-in-/.test(l));
+    const location = locationLine?.match(/\[([^\]]+)\]\(/)?.[1];
+    const salary = block.match(/AED\s?[\d,]+(?:\s*-\s*AED\s?[\d,]+)?/)?.[0];
+    const posted = block.match(/just now|yesterday|\d+\+?\s+(?:minute|hour|day|week|month)s?\s+ago/i)?.[0];
+    return {
+      title: head?.[1]?.replace(/\\\|/g, "|").replace(/\s+/g, " ").trim(),
+      url: head?.[2],
+      company: company?.trim(),
+      summary: summary?.trim(),
+      location: location && location !== "UAE" ? `${location}, UAE` : "UAE",
+      salary: salary ?? "",
+      posted: posted ?? "",
+    };
+  });
+}

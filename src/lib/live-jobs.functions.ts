@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   LIVE_JOB_CATEGORIES,
   liveJobsUrl,
+  parseBaytMarkdown,
   parseOpenRoleCount,
   toLiveJob,
   type Job,
@@ -26,28 +27,6 @@ const GATEWAY_URL = "https://connector-gateway.lovable.dev/firecrawl/v2";
 const CACHE_MS = 30 * 60 * 1000;
 // Per-worker cache so repeat visits don't re-read the job board (and spend credits) every time.
 const cache = new Map<string, { at: number; data: LiveJobsResult }>();
-
-const LISTING_SCHEMA = {
-  type: "object",
-  properties: {
-    jobs: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          title: { type: "string" },
-          company: { type: "string" },
-          location: { type: "string" },
-          salary: { type: "string", description: "Salary exactly as shown, empty if not shown" },
-          posted: { type: "string", description: "Posted time as shown, e.g. '2 hours ago'" },
-          url: { type: "string", description: "Absolute link to the job listing" },
-          summary: { type: "string" },
-        },
-        required: ["title", "company"],
-      },
-    },
-  },
-};
 
 const categoryIds = LIVE_JOB_CATEGORIES.map((c) => c.id) as [LiveJobCategory, ...LiveJobCategory[]];
 
@@ -86,9 +65,9 @@ export const getLiveUaeJobs = createServerFn({ method: "GET" })
           url: sourceUrl,
           onlyMainContent: true,
           maxAge: CACHE_MS,
-          formats: [{ type: "json", prompt: "Extract every job listing on this page.", schema: LISTING_SCHEMA }],
+          formats: ["markdown"],
         }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(30000),
       });
 
       if (!res.ok) {
@@ -97,11 +76,11 @@ export const getLiveUaeJobs = createServerFn({ method: "GET" })
       }
 
       const body = (await res.json()) as {
-        data?: { json?: { jobs?: RawListing[] }; metadata?: { description?: string } };
-        json?: { jobs?: RawListing[] };
+        data?: { markdown?: string; metadata?: { description?: string } };
+        markdown?: string;
         metadata?: { description?: string };
       };
-      const listings = body.data?.json?.jobs ?? body.json?.jobs ?? [];
+      const listings: RawListing[] = parseBaytMarkdown(body.data?.markdown ?? body.markdown ?? "");
       const description = body.data?.metadata?.description ?? body.metadata?.description ?? "";
 
       const result: LiveJobsResult = {
